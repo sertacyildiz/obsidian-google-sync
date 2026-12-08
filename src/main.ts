@@ -632,6 +632,8 @@ class GoogleSyncSettingTab extends PluginSettingTab {
         },
         {
           type: "page",
+          // Both backends have an "Advanced" page; ids default to the name.
+          id: "drive-advanced",
           name: "Advanced",
           desc: "Drive access scope.",
           visible: () => s.driveEnabled,
@@ -702,6 +704,7 @@ class GoogleSyncSettingTab extends PluginSettingTab {
         },
         {
           type: "page",
+          id: "gcs-advanced",
           name: "Advanced",
           desc: "HMAC key (least privilege), region and service.",
           visible: () => s.gcsEnabled,
@@ -816,6 +819,7 @@ class GoogleSyncSettingTab extends PluginSettingTab {
     const c = this.plugin.controller;
     return {
       type: "page",
+      id: "encryption",
       name: "End-to-end encryption",
       desc: "Optional. Encrypt note content before upload.",
       items: [

@@ -202,6 +202,37 @@ async function main(): Promise<void> {
     `    expanded:  ${expanded.controls.length} controls, ${expanded.rendered} render rows, ` +
       `${expanded.hidden} hidden, headings=[${expanded.headings.join(", ")}]`
   );
+  // Obsidian identifies a page by `id ?? name` among the pages of its tab or
+  // parent page, across groups, and warns in the console on a collision.
+  // Groups are transparent for this scope; a page opens a new one.
+  const pageIdClashes = (items: any[]): string[] => {
+    const clashes: string[] = [];
+    const scan = (list: any[], ids: Set<string>) => {
+      for (const it of list ?? []) {
+        if (it?.type === "page") {
+          const id = it.id ?? it.name;
+          if (ids.has(id)) clashes.push(id);
+          ids.add(id);
+          scan(it.items, new Set());
+        } else if (it?.items) {
+          scan(it.items, ids);
+        }
+      }
+    };
+    scan(items, new Set());
+    return clashes;
+  };
+  let clashes: string[] = ["<walk failed>"];
+  try {
+    plugin.settings.driveEnabled = true;
+    plugin.settings.gcsEnabled = true;
+    clashes = pageIdClashes(tab.getSettingDefinitions() as any[]);
+  } finally {
+    plugin.settings.driveEnabled = false;
+    plugin.settings.gcsEnabled = false;
+  }
+  if (clashes.length) console.log("    duplicate page ids:", clashes.join(", "));
+  check("settings page ids are unique among siblings (no console warning)", clashes.length === 0);
   check(
     "enabling a backend reveals more rows than it hides",
     expanded.controls.length > collapsed.controls.length && expanded.rendered > collapsed.rendered
